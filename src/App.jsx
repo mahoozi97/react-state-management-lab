@@ -3,6 +3,7 @@ import "./App.css";
 function App() {
   const [team, setTeam] = useState([]);
   const [money, setMoney] = useState(100);
+  const [error, setError] = useState("");
   const [zombieFighters, setZombieFighters] = useState([
     {
       id: 1,
@@ -94,18 +95,23 @@ function App() {
   const totalAgility = team.reduce((acc, fighter) => acc + fighter.agility, 0);
 
   const handleAddFighter = (addedFighter) => {
-    setZombieFighters(
-      zombieFighters.filter((fighter) => fighter.id !== addedFighter.id),
-    );
-
-    setMoney(money - addedFighter.price);
-    setTeam([...team, addedFighter]);
+    if (money - addedFighter.price >= 0) {
+      setZombieFighters(
+        zombieFighters.filter((fighter) => fighter.id !== addedFighter.id),
+      );
+      setMoney(money - addedFighter.price);
+      setTeam([...team, addedFighter]);
+      setError("");
+    } else {
+      setError("You don't have enough money!");
+    }
   };
 
   const handleRemoveFighter = (removedFighter) => {
     setTeam(team.filter((fighter) => fighter.id !== removedFighter.id));
     setZombieFighters([...zombieFighters, removedFighter]);
     setMoney(money + removedFighter.price);
+    setError("");
   };
   return (
     <>
@@ -140,6 +146,7 @@ function App() {
       </div>
 
       <div>
+        <p style={{ color: "red" }}>{error}</p>
         <h3>Fighters</h3>
         <ul>
           {zombieFighters.map((fighter) => (
